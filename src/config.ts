@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import * as nodeFs from 'node:fs';
 import * as nodePath from 'node:path';
-import { parseMockRules, parseProperties } from './configParser';
+import { longestModuleDir, parseMockRules, parseProperties } from './configParser';
 import type { MockRule } from './java/schema';
 
 export { parseProperties } from './configParser';
@@ -79,7 +79,7 @@ function readFileIfExists(path: string): string | undefined {
 }
 
 export function resolveConfig(file: vscode.Uri): YapiConfig {
-  const { properties } = collectConfigFiles(file);
+  const { properties, root } = collectConfigFiles(file);
   const settings = vscode.workspace.getConfiguration('easyYapi', file);
 
   const tokens = new Map<string, string>();
@@ -105,7 +105,10 @@ export function resolveConfig(file: vscode.Uri): YapiConfig {
     if (!tokens.has(key)) tokens.set(key, value);
   }
 
-  const token = get(properties, 'yapi.token') ?? nonEmpty(settings.get<string>('token'));
+  const modules = settings.get<Record<string, string>>('modules', {}) ?? {};
+  const mapped = longestModuleDir(nodePath.relative(root, file.fsPath), modules);
+  // 目录映射比“默认 token”更具体，所以排在 easyYapi.token 前面
+  const token = get(properties, 'yapi.token') ?? mapped?.token ?? nonEmpty(settings.get<string>('token'));
   const server = get(properties, 'yapi.server', 'yapi.base_url', 'yapi.baseUrl') ?? nonEmpty(settings.get<string>('server'));
   const catId = get(properties, 'yapi.cat_id', 'yapi.catId', 'yapi.catid') ?? nonEmpty(String(settings.get<string | number>('catId', '')));
   const rawBasePath = get(properties, 'class.prefix.path', 'yapi.base_path', 'yapi.basePath');
@@ -119,6 +122,9 @@ export function resolveConfig(file: vscode.Uri): YapiConfig {
     if (match) typeConversions.set(match[1], value);
   }
 
+  // 配了 easyYapi.modules 却不属于任何模块目录、也没有其它 token 来源的文件视为未接入：跳过，不弹窗要 token
+  const unmapped = Object.keys(modules).length > 0 && !mapped && !token && tokens.size === 0;
+
   return {
     server,
     token,
@@ -127,7 +133,7 @@ export function resolveConfig(file: vscode.Uri): YapiConfig {
     fixedModule,
     catId,
     basePath,
-    enable: (get(properties, 'yapi.enable') ?? 'true').toLowerCase() !== 'false',
+    enable: (get(properties, 'yapi.enable') ?? (unmapped ? 'false' : 'true')).toLowerCase() !== 'false',
     status: get(properties, 'yapi.status') ?? 'done',
     switchNotice: (get(properties, 'yapi.switch_notice') ?? 'false').toLowerCase() === 'true',
     autoCreateCategory: settings.get<boolean>('autoCreateCategory', true),

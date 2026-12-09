@@ -1,5 +1,9 @@
 # Change Log
 
+## 0.1.2
+
+- 新增 `easyYapi.modules` 设置：在 `.vscode/settings.json` 里按「模块目录 → token」一次配完多模块 / 微服务项目，不用在每个模块目录放 `.easy.api.config`。
+
 ## 0.1.1
 
 - 修复：泛型包装类里的依赖库类型解析成空对象的问题，例如 `Result<Page<Vo>>` 中的 MyBatis-Plus `Page` / `IPage`（泛型实参现在按使用处的 import 补全全限定名）。

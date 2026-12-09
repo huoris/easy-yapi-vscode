@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { parseJavaFile } from '../java/ast';
 import { JavaResolver, type FileProvider } from '../java/resolver';
 import { extractEndpoints } from '../java/endpoints';
-import { parseMockRules, parseProperties } from '../configParser';
+import { longestModuleDir, parseMockRules, parseProperties } from '../configParser';
 
 const fixtures = path.join(__dirname, '..', '..', 'test', 'fixtures');
 
@@ -229,6 +229,22 @@ test('query params, cookie notes and swagger titles', async () => {
 
   const remove = endpoints.find((item) => item.method === 'DELETE')!;
   assert.equal(remove.title, '删除用户');
+});
+
+test('matches module directory tokens by longest prefix', () => {
+  const modules = {
+    'charge-platform': 'p',
+    'charge-platform/platform-server': 'ps',
+    './charge-bi/': 'b',
+    'Charge-Client\\Client-Server': 'c',
+  };
+  assert.equal(longestModuleDir('charge-platform\\platform-server\\src\\A.java', modules)?.token, 'ps');
+  assert.equal(longestModuleDir('charge-platform/platform-api/src/A.java', modules)?.token, 'p');
+  assert.equal(longestModuleDir('charge-bi/bi-server/A.java', modules)?.token, 'b');
+  assert.equal(longestModuleDir('charge-client/client-server/A.java', modules)?.token, 'c');
+  assert.equal(longestModuleDir('charge-platformx/A.java', modules), undefined, 'must match on directory boundary');
+  assert.equal(longestModuleDir('charge-payment/A.java', modules), undefined);
+  assert.equal(longestModuleDir('charge-payment/A.java', {}), undefined);
 });
 
 test('parses properties and mock rules', () => {

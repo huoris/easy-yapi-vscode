@@ -42,7 +42,7 @@ export async function exportUris(uris: vscode.Uri[], context: ExportContext): Pr
       const config = resolveConfig(uri);
       if (!config.enable) {
         result.skipped++;
-        context.report(`跳过（yapi.enable=false）: ${uri.fsPath}`);
+        context.report(`跳过（yapi.enable=false 或不在 easyYapi.modules 映射内）: ${uri.fsPath}`);
         continue;
       }
       const options = {

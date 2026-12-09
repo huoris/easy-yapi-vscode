@@ -2,7 +2,7 @@
   "name": "easy-yapi-vscode",
   "displayName": "EasyYapi for YApi",
   "description": "Upload Java Spring API docs to YApi with complex request/response schemas and field comments, like IDEA EasyApi.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "easy-yapi",
   "license": "MIT",
   "engines": {
@@ -79,6 +79,15 @@
           "default": {},
           "scope": "resource",
           "description": "按模块名配置 token：{\"user\":\"token\"}。优先级低于 .easy.api.config 中的 yapi.token.<module>。"
+        },
+        "easyYapi.modules": {
+          "type": "object",
+          "default": {},
+          "scope": "resource",
+          "items": {
+            "type": "string"
+          },
+          "description": "按模块目录配置 token，多模块项目一个文件配完：{\"charge-platform/platform-server\":\"token\"}。key 为相对工作区文件夹的目录（子目录自动继承，最长匹配优先）；配置后，不属于任何目录的 Controller 会被跳过。"
         },
         "easyYapi.defaultModule": {
           "type": "string",

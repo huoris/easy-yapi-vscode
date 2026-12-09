@@ -71,33 +71,25 @@ yapi.token.order=yyyyyyyyyyyyyyyy
 
 ### 多模块 / 微服务项目（每个模块对应一个 YApi 项目）
 
-利用“子目录配置优先于父目录”：公共配置放根目录，token 放在各服务模块目录，不用给每个 Controller 写 `@module`。
+推荐在 `.vscode/settings.json` 里用一个 `easyYapi.modules` 配完：**模块目录 → 该模块对应 YApi 项目的 token**。目录相对 VS Code 打开的文件夹，子目录自动继承，最长匹配优先，Controller 不用写 `@module`。
 
-```text
-cloud-project/
-├─ .easy.api.config                   # 公共：服务地址
-├─ charge-bi/
-│  └─ bi-server/.easy.api.config      # 「BI报表」项目的 token
-└─ charge-client/
-   └─ client-server/.easy.api.config  # 「小程序」项目的 token
+```jsonc
+// .vscode/settings.json
+{
+  "easyYapi.server": "http://yapi.example.com",
+  "easyYapi.modules": {
+    "charge-bi/bi-server": "「BI报表」项目的 token",
+    "charge-client/client-server": "「小程序」项目的 token",
+    "charge-platform/platform-server": "「运营平台」项目的 token"
+  }
+}
 ```
 
-```properties
-# 根目录 .easy.api.config
-yapi.server=http://yapi.example.com
-# 默认不导出：只有自己目录下写了 yapi.enable=true 的模块才上传，
-# 这样“导出项目/目录”时，没有 YApi 项目的模块不会被传错地方
-yapi.enable=false
-```
+配了 `easyYapi.modules` 后，不属于任何目录的 Controller（比如没有 YApi 项目的模块）会被直接跳过，“导出项目/目录”一次就能把各模块传到各自的项目。
 
-```properties
-# charge-bi/bi-server/.easy.api.config
-yapi.enable=true
-yapi.token=「BI报表」项目的 token
-```
+> token 等同于密码：确认 `.vscode/` 已在 `.gitignore` 里；如果你们会提交它，请改用 VS Code 用户级设置。
 
-> token 等同于密码：把 `.easy.api.config` 加进 `.gitignore`（或 `.git/info/exclude`），不要提交到仓库。
-
+不想用 VS Code 设置也可以：把 `yapi.token=...` 写进各模块目录下的 `.easy.api.config`（子目录配置优先于父目录），根目录的 `.easy.api.config` 写公共的 `yapi.server`。
 
 ### 2. 给 Controller 标注模块（可选）
 
@@ -188,6 +180,7 @@ public Result<Page<Order>> page(@ModelAttribute OrderQuery query) { ... }
 | `easyYapi.server` | YApi 服务地址 |
 | `easyYapi.token` | 默认模块 token |
 | `easyYapi.tokens` | 按模块配置 token，例如 `{"user":"xxx"}` |
+| `easyYapi.modules` | 按模块目录配置 token，例如 `{"charge-platform/platform-server":"xxx"}`；目录相对工作区、子目录继承，不在映射内的 Controller 跳过 |
 | `easyYapi.defaultModule` | 未写 `@module` 时使用的模块名 |
 | `easyYapi.catId` | 固定分类 id |
 | `easyYapi.autoCreateCategory` | 分类不存在时自动创建（默认 true） |
@@ -217,7 +210,7 @@ public Result<Page<Order>> page(@ModelAttribute OrderQuery query) { ... }
 
 **Q：没有生成接口？**
 
-检查 `.easy.api.config` 中 `yapi.enable` 是否为 `false`，以及输出面板是否有解析错误。
+检查 `.easy.api.config` 中 `yapi.enable` 是否为 `false`、该目录是否在 `easyYapi.modules` 映射内，以及输出面板是否有解析错误。
 
 **Q：分类重复创建？**
 

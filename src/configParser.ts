@@ -34,3 +34,18 @@ export function parseMockRules(properties: Map<string, string>): MockRule[] {
   return rules;
 }
 
+/** 按目录前缀匹配 easyYapi.modules（key 为工作区相对目录），最长命中优先；路径比较不区分大小写。 */
+export function longestModuleDir(
+  relativePath: string,
+  modules: Record<string, string>
+): { dir: string; token: string } | undefined {
+  const file = relativePath.replace(/\\/g, '/').toLowerCase();
+  let best: { dir: string; token: string } | undefined;
+  for (const [key, token] of Object.entries(modules)) {
+    const dir = key.trim().replace(/^\.\//, '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+    if (!dir) continue;
+    const hit = file === dir || file.startsWith(`${dir}/`);
+    if (hit && (!best || dir.length > best.dir.length)) best = { dir: key, token };
+  }
+  return best;
+}

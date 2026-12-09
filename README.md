@@ -35,7 +35,7 @@
 ### 方式二：安装 VSIX
 
 ```bash
-code --install-extension easy-yapi-vscode-0.1.0.vsix
+code --install-extension easy-yapi-vscode-<version>.vsix
 ```
 
 ### 方式三：开发调试
@@ -67,7 +67,37 @@ yapi.token.order=yyyyyyyyyyyyyyyy
 # mock.[*.name|string]=@cname
 ```
 
-`.yapi.config` 的优先级高于同目录 `.easy.api.config`，子目录配置优先于父目录。
+.yapi.config` 的优先级高于同目录 `.easy.api.config`，子目录配置优先于父目录。
+
+### 多模块 / 微服务项目（每个模块对应一个 YApi 项目）
+
+利用“子目录配置优先于父目录”：公共配置放根目录，token 放在各服务模块目录，不用给每个 Controller 写 `@module`。
+
+```text
+cloud-project/
+├─ .easy.api.config                   # 公共：服务地址
+├─ charge-bi/
+│  └─ bi-server/.easy.api.config      # 「BI报表」项目的 token
+└─ charge-client/
+   └─ client-server/.easy.api.config  # 「小程序」项目的 token
+```
+
+```properties
+# 根目录 .easy.api.config
+yapi.server=http://yapi.example.com
+# 默认不导出：只有自己目录下写了 yapi.enable=true 的模块才上传，
+# 这样“导出项目/目录”时，没有 YApi 项目的模块不会被传错地方
+yapi.enable=false
+```
+
+```properties
+# charge-bi/bi-server/.easy.api.config
+yapi.enable=true
+yapi.token=「BI报表」项目的 token
+```
+
+> token 等同于密码：把 `.easy.api.config` 加进 `.gitignore`（或 `.git/info/exclude`），不要提交到仓库。
+
 
 ### 2. 给 Controller 标注模块（可选）
 

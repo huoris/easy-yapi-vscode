@@ -9,7 +9,10 @@ import { parseMockRules, parseProperties } from '../configParser';
 
 const fixtures = path.join(__dirname, '..', '..', 'test', 'fixtures');
 
+// root 限定查找范围：用来模拟“工作区里没有同名的本地 Page 类，Page 来自依赖 jar”的真实场景
 class FsProvider implements FileProvider {
+  constructor(private readonly root: string = fixtures) {}
+
   async readFile(file: string): Promise<string> {
     return fs.promises.readFile(file, 'utf8');
   }
@@ -23,7 +26,7 @@ class FsProvider implements FileProvider {
         else if (entry.name === `${simpleName}.java`) result.push(full);
       }
     };
-    walk(fixtures);
+    walk(this.root);
     return result;
   }
 }
@@ -111,6 +114,18 @@ test('builds generic response schema through inheritance and enums', async () =>
   assert.equal(user.properties.addresses.type, 'array');
 });
 
+test('expands a library page nested in a generic wrapper (usage-site imports)', async () => {
+  const controller = path.join(fixtures, 'com', 'demo', 'wrap', 'RefundController.java');
+  const unit = await parseJavaFile(fs.readFileSync(controller, 'utf8'), controller);
+  const resolver = new JavaResolver(new FsProvider(path.join(fixtures, 'com', 'demo', 'wrap')));
+  const [endpoint] = await extractEndpoints(unit, resolver, options);
+  assert.equal(endpoint.category, '用户退款');
+  const data = JSON.parse(endpoint.resSchema).properties.data;
+  assert.equal(data.properties.total.type, 'integer');
+  const item = data.properties.records.items;
+  assert.equal(item.properties.amount.description, '退款金额');
+  assert.match(item.properties.status.description, /已完成/);
+});
 test('builds spring data page and pageable params', async () => {
   const controller = path.join(fixtures, 'com', 'demo', 'controller', 'ItemController.java');
   const unit = await parseJavaFile(fs.readFileSync(controller, 'utf8'), controller);

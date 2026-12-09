@@ -1,5 +1,10 @@
 # Change Log
 
+## 0.1.1
+
+- 修复：泛型包装类里的依赖库类型解析成空对象的问题，例如 `Result<Page<Vo>>` 中的 MyBatis-Plus `Page` / `IPage`（泛型实参现在按使用处的 import 补全全限定名）。
+- 文档：补充多模块 / 微服务项目（每个模块对应一个 YApi 项目）的配置方式。
+
 ## 0.1.0
 
 - 首个版本：解析 Java Spring Controller，上传接口文档到 YApi。

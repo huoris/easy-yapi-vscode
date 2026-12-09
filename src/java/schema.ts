@@ -87,7 +87,7 @@ export async function schemaForType(
   }
 
   const simple = ref.name.split('.').pop()!;
-  const fqn = resolveQualifiedName(simple, typeContext);
+  const fqn = ref.name.includes('.') ? ref.name : resolveQualifiedName(simple, typeContext);
 
   if (simple === 'void' || simple === 'Void') return undefined;
 
@@ -143,7 +143,7 @@ export async function schemaForType(
 
   if (def.kind === 'enum') return enumSchema(def);
 
-  const args = bindTypeParams(def, ref.args, substitutions);
+  const args = bindTypeParams(def, ref.args, substitutions, typeContext);
   return classSchema(def, args, build, depth, stack);
 }
 
@@ -250,7 +250,7 @@ async function collectFields(
   if (superRef && superName && superName !== 'Object' && superName !== 'Enum' && !FILE_TYPES.has(superName)) {
     const superDef = await build.resolver.findClassAny(superRef.name, typeContextOf(def));
     if (superDef && superDef.qualifiedName !== def.qualifiedName) {
-      const superArgs = bindTypeParams(superDef, superRef.args, args);
+      const superArgs = bindTypeParams(superDef, superRef.args, args, typeContextOf(def));
       const parent = await collectFields(superDef, superArgs, build, depth, stack);
       Object.assign(properties, parent.properties);
       required.push(...parent.required);
@@ -617,12 +617,30 @@ export function resolveRef(ref: TypeRef, substitutions: Map<string, string>): Ty
   return { ...ref, args: ref.args.map((arg) => resolveRef(arg, substitutions)) };
 }
 
-function bindTypeParams(def: ClassDef, args: TypeRef[], substitutions: Map<string, string>): Map<string, string> {
+// 泛型实参按“使用处”的 import 补全全限定名：带进外层类（如 Result<Page<Vo>>）后会按外层类的包名解析，
+// 库类型（mybatis-plus 的 Page 等）会解析失败而退化成空对象。
+// shortcut: 不处理通配 import，库类型需显式 import 才能识别
+function qualified(ref: TypeRef, context: TypeContext): TypeRef {
+  const name = ref.name && !ref.name.includes('.') ? (context.imports.get(ref.name) ?? ref.name) : ref.name;
+  return {
+    ...ref,
+    name,
+    args: ref.args.map((arg) => qualified(arg, context)),
+    ...(ref.bound ? { bound: qualified(ref.bound, context) } : {}),
+  };
+}
+
+function bindTypeParams(
+  def: ClassDef,
+  args: TypeRef[],
+  substitutions: Map<string, string>,
+  usageContext: TypeContext
+): Map<string, string> {
   const result = new Map<string, string>();
   def.typeParams.forEach((param, index) => {
     const arg = args[index];
     if (arg) {
-      result.set(param, refToText(resolveRef(arg, substitutions)));
+      result.set(param, refToText(resolveRef(qualified(arg, usageContext), substitutions)));
     } else {
       const bound = def.typeParamBounds.get(param);
       result.set(param, bound ? refToText(resolveRef(parseTypeRef(bound), substitutions)) : 'Object');

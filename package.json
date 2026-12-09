@@ -2,7 +2,7 @@
   "name": "easy-yapi-vscode",
   "displayName": "EasyYapi for YApi",
   "description": "Upload Java Spring API docs to YApi with complex request/response schemas and field comments, like IDEA EasyApi.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "easy-yapi",
   "license": "MIT",
   "engines": {

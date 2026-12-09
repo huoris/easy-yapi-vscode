@@ -3,6 +3,8 @@
 ## 0.1.2
 
 - 新增 `easyYapi.modules` 设置：在 `.vscode/settings.json` 里按「模块目录 → token」一次配完多模块 / 微服务项目，不用在每个模块目录放 `.easy.api.config`。
+- 目录映射的优先级高于默认的 `easyYapi.token`。
+- 文档：安装说明增加 GitHub Releases 下载方式；快速开始改为以 `.vscode/settings.json` 单文件配置为主。
 
 ## 0.1.1
 

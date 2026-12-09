@@ -1,4 +1,5 @@
 [![Version](https://img.shields.io/visual-studio-marketplace/v/easy-yapi.easy-yapi-vscode)](https://marketplace.visualstudio.com/items?itemName=easy-yapi.easy-yapi-vscode)
+[![GitHub release](https://img.shields.io/github/v/release/huoris/easy-yapi-vscode)](https://github.com/huoris/easy-yapi-vscode/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 
 # EasyYapi for YApi
@@ -21,22 +22,28 @@
 - 请求/响应体生成 JSON Schema，字段注释写入 `description`；query/form/path 参数注释写入 `desc`
 - 按 Controller 自动创建/复用 YApi 分类；也支持固定 `cat_id`
 - 兼容 EasyApi 的 `.easy.api.config` / `.yapi.config`
-- 支持多 YApi 项目 token：`yapi.token.<module>` + 类 Javadoc `@module`
+- 多 YApi 项目：在 `.vscode/settings.json` 用 `easyYapi.modules` 按「模块目录 → token」一个文件配完；也支持 `yapi.token.<module>` + 类 Javadoc `@module`
 - 支持 `@RequestMapping` / `@GetMapping` 中的字符串常量路径
 
 ## 安装
 
 ### 方式一：VS Code 插件市场
 
-发布后在扩展市场搜索 **EasyYapi** 安装，或打开：
+在扩展市场搜索 **Easyyapi** 安装，或打开：
 
 `https://marketplace.visualstudio.com/items?itemName=easy-yapi.easy-yapi-vscode`
 
-### 方式二：安装 VSIX
+> 市场页面如果暂时打不开，请用方式二从 GitHub Releases 下载安装。
+
+### 方式二：从 GitHub Releases 下载 VSIX
+
+到 [Releases](https://github.com/huoris/easy-yapi-vscode/releases) 下载最新的 `easy-yapi-vscode-<version>.vsix`，然后：
 
 ```bash
 code --install-extension easy-yapi-vscode-<version>.vsix
 ```
+
+也可以在 VS Code 的扩展视图里点「…」→「从 VSIX 安装」。
 
 ### 方式三：开发调试
 
@@ -46,32 +53,25 @@ code --install-extension easy-yapi-vscode-<version>.vsix
 
 ### 1. 配置 YApi 服务和 token
 
-在项目根目录（或模块目录）创建 `.easy.api.config`：
+推荐直接写在项目的 `.vscode/settings.json`，单模块、多模块都只用这一个文件：
 
-```properties
-yapi.server=http://yapi.example.com
-yapi.token=xxxxxxxxxxxxxxxx
-
-# 可选：固定分类 id（不填则按 Controller 自动创建/复用分类）
-# yapi.cat_id=123
-
-# 多模块：按类 Javadoc 的 @module 选择 token
-yapi.token.user=xxxxxxxxxxxxxxxx
-yapi.token.order=yyyyyyyyyyyyyyyy
-
-# 可选：全局路径前缀
-# class.prefix.path=/api
-
-# Mock 规则
-# mock.[*Time|integer]=@timestamp
-# mock.[*.name|string]=@cname
+```jsonc
+// .vscode/settings.json
+{
+  "easyYapi.server": "http://yapi.example.com",
+  "easyYapi.token": "xxxxxxxxxxxxxxxx"
+}
 ```
 
-.yapi.config` 的优先级高于同目录 `.easy.api.config`，子目录配置优先于父目录。
+- `easyYapi.server`：YApi 服务地址
+- `easyYapi.token`：YApi 项目 token（YApi 项目 → 设置 → token 配置）
+- `easyYapi.catId`（可选）：固定分类 id；不填则按 Controller 的类 Javadoc 首行自动创建/复用分类
 
-### 多模块 / 微服务项目（每个模块对应一个 YApi 项目）
+> token 等同于密码：确认 `.vscode/` 已在 `.gitignore` 里；如果你们会提交它，请把 token 改放到 VS Code 用户级设置。
 
-推荐在 `.vscode/settings.json` 里用一个 `easyYapi.modules` 配完：**模块目录 → 该模块对应 YApi 项目的 token**。目录相对 VS Code 打开的文件夹，子目录自动继承，最长匹配优先，Controller 不用写 `@module`。
+#### 多模块 / 微服务项目（每个模块对应一个 YApi 项目）
+
+用 `easyYapi.modules` 按 **模块目录 → 该模块对应 YApi 项目的 token** 配完。目录相对 VS Code 打开的文件夹，子目录自动继承，最长匹配优先，Controller 不用写 `@module`：
 
 ```jsonc
 // .vscode/settings.json
@@ -87,11 +87,32 @@ yapi.token.order=yyyyyyyyyyyyyyyy
 
 配了 `easyYapi.modules` 后，不属于任何目录的 Controller（比如没有 YApi 项目的模块）会被直接跳过，“导出项目/目录”一次就能把各模块传到各自的项目。
 
-> token 等同于密码：确认 `.vscode/` 已在 `.gitignore` 里；如果你们会提交它，请改用 VS Code 用户级设置。
+#### 兼容 IDEA EasyApi 的配置文件
 
-不想用 VS Code 设置也可以：把 `yapi.token=...` 写进各模块目录下的 `.easy.api.config`（子目录配置优先于父目录），根目录的 `.easy.api.config` 写公共的 `yapi.server`。
+也可以沿用 `.easy.api.config` / `.yapi.config`：放在项目根目录或模块目录，子目录配置优先于父目录，同目录下 `.yapi.config` 的优先级高于 `.easy.api.config`。
+
+```properties
+yapi.server=http://yapi.example.com
+yapi.token=xxxxxxxxxxxxxxxx
+
+# 可选：固定分类 id
+# yapi.cat_id=123
+
+# 多模块：按类 Javadoc 的 @module 选择 token
+yapi.token.user=xxxxxxxxxxxxxxxx
+yapi.token.order=yyyyyyyyyyyyyyyy
+
+# 可选：全局路径前缀
+# class.prefix.path=/api
+
+# Mock 规则
+# mock.[*Time|integer]=@timestamp
+# mock.[*.name|string]=@cname
+```
 
 ### 2. 给 Controller 标注模块（可选）
+
+用 `yapi.token.<module>` / `easyYapi.tokens` 按模块名选 token 时才需要这一步；用 `easyYapi.modules` 按目录映射可以跳过。
 
 ```java
 /**
@@ -124,7 +145,7 @@ public class UserController {
   - `EasyYapi: 显示输出日志`
   - `EasyYapi: 清除已保存的 Token/服务地址`
 
-没有配置服务地址或 token 时，插件会弹窗询问，并缓存在当前工作区。
+没有配置服务地址或 token 时，插件会弹窗询问，并缓存在当前工作区。配了 `easyYapi.modules` 时，映射之外的目录会直接跳过，不会弹窗。
 
 ## 复杂入参/出参
 

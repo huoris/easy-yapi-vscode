@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="EasyYapi workflow">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#2d3142" opacity=".08"/>
+    </pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M2 2 L10 6 L2 10 Z" fill="#bf4520"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="320" fill="#f5f5f5"/>
+  <rect width="1200" height="320" fill="url(#grid)"/>
+
+  <text x="60" y="58" font-family="Georgia, 'Times New Roman', serif" font-size="40" fill="#2d3142">EasyYapi 工作流</text>
+  <text x="60" y="88" font-family="'Segoe UI', Arial, sans-serif" font-size="18" fill="#4f5b7a">Java 注释与注解 → JSON Schema → YApi 分类/接口/字段说明</text>
+
+  <!-- node 1 -->
+  <rect x="60" y="120" width="280" height="150" rx="10" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+  <rect x="60" y="120" width="72" height="24" rx="4" fill="#2d3142"/>
+  <text x="96" y="137" font-family="Consolas, monospace" font-size="13" fill="#f5f5f5" text-anchor="middle">JAVA</text>
+  <text x="200" y="190" font-family="'Segoe UI', Arial, sans-serif" font-size="24" font-weight="600" fill="#2d3142" text-anchor="middle">Spring Controller</text>
+  <text x="200" y="212" font-family="Consolas, monospace" font-size="13" fill="#4f5b7a" text-anchor="middle">Javadoc + @RequestMapping</text>
+  <text x="200" y="234" font-family="Consolas, monospace" font-size="13" fill="#4f5b7a" text-anchor="middle">@RequestBody / @ApiModel</text>
+  <text x="200" y="256" font-family="Consolas, monospace" font-size="13" fill="#4f5b7a" text-anchor="middle">@ApiModelProperty</text>
+
+  <!-- arrow 1 -->
+  <line x1="340" y1="190" x2="448" y2="190" stroke="#bf4520" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="356" y="160" width="120" height="22" fill="#f5f5f5"/>
+  <text x="416" y="176" font-family="Consolas, monospace" font-size="13" fill="#bf4520" text-anchor="middle">解析注解</text>
+
+  <!-- node 2 -->
+  <rect x="460" y="120" width="280" height="150" rx="10" fill="#ffffff" stroke="#bf4520" stroke-width="3"/>
+  <rect x="460" y="120" width="82" height="24" rx="4" fill="#bf4520"/>
+  <text x="501" y="137" font-family="Consolas, monospace" font-size="13" fill="#f5f5f5" text-anchor="middle">PLUGIN</text>
+  <text x="600" y="190" font-family="'Segoe UI', Arial, sans-serif" font-size="24" font-weight="600" fill="#2d3142" text-anchor="middle">EasyYapi</text>
+  <text x="600" y="220" font-family="Consolas, monospace" font-size="14" fill="#4f5b7a" text-anchor="middle">生成 JSON Schema</text>
+  <text x="600" y="240" font-family="Consolas, monospace" font-size="14" fill="#4f5b7a" text-anchor="middle">同步字段注释 / 枚举 / 校验</text>
+
+  <!-- arrow 2 -->
+  <line x1="740" y1="190" x2="848" y2="190" stroke="#bf4520" stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="756" y="160" width="120" height="22" fill="#f5f5f5"/>
+  <text x="816" y="176" font-family="Consolas, monospace" font-size="13" fill="#bf4520" text-anchor="middle">上传 / 更新</text>
+
+  <!-- node 3 -->
+  <rect x="860" y="120" width="280" height="150" rx="10" fill="#ffffff" stroke="#2d3142" stroke-width="2"/>
+  <rect x="860" y="120" width="64" height="24" rx="4" fill="#2d3142"/>
+  <text x="892" y="137" font-family="Consolas, monospace" font-size="13" fill="#f5f5f5" text-anchor="middle">YAPI</text>
+  <text x="1000" y="190" font-family="'Segoe UI', Arial, sans-serif" font-size="24" font-weight="600" fill="#2d3142" text-anchor="middle">YApi</text>
+  <text x="1000" y="220" font-family="Consolas, monospace" font-size="14" fill="#4f5b7a" text-anchor="middle">自动创建/复用分类</text>
+  <text x="1000" y="240" font-family="Consolas, monospace" font-size="14" fill="#4f5b7a" text-anchor="middle">接口 + 入参/出参注释</text>
+</svg>

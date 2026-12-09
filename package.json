@@ -1,0 +1,159 @@
+{
+  "name": "easy-yapi-vscode",
+  "displayName": "EasyYapi for YApi",
+  "description": "Upload Java Spring API docs to YApi with complex request/response schemas and field comments, like IDEA EasyApi.",
+  "version": "0.1.0",
+  "publisher": "easy-yapi",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "yapi",
+    "java",
+    "spring",
+    "springboot",
+    "api",
+    "easyapi",
+    "接口文档",
+    "api docs"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "easyYapi.exportCurrentFile",
+        "title": "EasyYapi: 导出当前文件到 YApi"
+      },
+      {
+        "command": "easyYapi.exportWorkspace",
+        "title": "EasyYapi: 导出项目/目录到 YApi"
+      },
+      {
+        "command": "easyYapi.clearToken",
+        "title": "EasyYapi: 清除已保存的 Token/服务地址"
+      },
+      {
+        "command": "easyYapi.showOutput",
+        "title": "EasyYapi: 显示输出日志"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "easyYapi.exportCurrentFile",
+          "when": "resourceLangId == java",
+          "group": "navigation@90"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "easyYapi.exportWorkspace",
+          "when": "explorerResourceIsFolder || resourceLangId == java",
+          "group": "navigation@90"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "EasyYapi",
+      "properties": {
+        "easyYapi.server": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "YApi 服务地址，例如 http://yapi.example.com。留空时优先读取 .easy.api.config / .yapi.config。"
+        },
+        "easyYapi.token": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "YApi 项目 token（默认模块）。推荐写在 .easy.api.config 的 yapi.token 中。"
+        },
+        "easyYapi.tokens": {
+          "type": "object",
+          "default": {},
+          "scope": "resource",
+          "description": "按模块名配置 token：{\"user\":\"token\"}。优先级低于 .easy.api.config 中的 yapi.token.<module>。"
+        },
+        "easyYapi.defaultModule": {
+          "type": "string",
+          "default": "default",
+          "scope": "resource",
+          "description": "未在 Javadoc @module 中指定模块时使用的模块名。"
+        },
+        "easyYapi.catId": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "default": "",
+          "scope": "resource",
+          "description": "固定 YApi 分类 id。留空时按 Controller 自动查找/创建分类。"
+        },
+        "easyYapi.autoCreateCategory": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "分类不存在时是否自动创建。"
+        },
+        "easyYapi.timeout": {
+          "type": "number",
+          "default": 30000,
+          "scope": "resource",
+          "description": "YApi 请求超时时间（毫秒）。"
+        },
+        "easyYapi.exclude": {
+          "type": "array",
+          "default": [
+            "**/target/**",
+            "**/build/**",
+            "**/generated/**",
+            "**/node_modules/**",
+            "**/.git/**"
+          ],
+          "scope": "resource",
+          "description": "扫描 Java 文件时排除的 glob。"
+        },
+        "easyYapi.debug": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "输出详细日志。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "compile": "tsc -p tsconfig.json",
+    "watch": "tsc -w -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test out/test/*.test.js",
+    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository",
+    "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "web-tree-sitter": "0.25.10"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.10.2",
+    "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^2.32.0",
+    "esbuild": "^0.24.0",
+    "mocha": "^10.8.2",
+    "sharp": "^0.35.6",
+    "tree-sitter-wasms": "0.1.13",
+    "typescript": "^5.7.2"
+  },
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#2d3142",
+    "theme": "dark"
+  }
+}

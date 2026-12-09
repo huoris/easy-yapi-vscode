@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="EasyYapi">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2d3142"/>
+      <stop offset="100%" stop-color="#171a24"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f07a45"/>
+      <stop offset="100%" stop-color="#bf4520"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f07a45" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#f07a45" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#f5f5f5" opacity=".10"/>
+    </pattern>
+  </defs>
+
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <rect x="16" y="16" width="224" height="224" rx="44" fill="url(#dots)"/>
+  <rect x="1" y="1" width="254" height="254" rx="55" fill="none" stroke="#f5f5f5" stroke-opacity=".08" stroke-width="2"/>
+  <circle cx="128" cy="134" r="86" fill="url(#glow)"/>
+
+  <!-- code brackets -->
+  <path d="M48 88 C34 88 34 102 34 116 V150 C34 164 34 178 48 178" fill="none" stroke="#8b93ad" stroke-width="8" stroke-linecap="round" opacity=".45"/>
+  <path d="M208 88 C222 88 222 102 222 116 V150 C222 164 222 178 208 178" fill="none" stroke="#8b93ad" stroke-width="8" stroke-linecap="round" opacity=".45"/>
+
+  <!-- Y monogram -->
+  <path d="M78 70 L128 134 L178 70" fill="none" stroke="#f5f5f5" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128 134 L128 198" fill="none" stroke="#f5f5f5" stroke-width="28" stroke-linecap="round"/>
+
+  <!-- upload accent -->
+  <circle cx="128" cy="134" r="20" fill="url(#accent)"/>
+  <path d="M128 108 V82" stroke="url(#accent)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M112 96 L128 78 L144 96" fill="none" stroke="url(#accent)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

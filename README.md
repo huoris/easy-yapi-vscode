@@ -1,8 +1,13 @@
+[![Version](https://img.shields.io/visual-studio-marketplace/v/easy-yapi.easy-yapi-vscode)](https://marketplace.visualstudio.com/items?itemName=easy-yapi.easy-yapi-vscode)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
+
 # EasyYapi for YApi
 
 把 Java Spring Controller 的接口文档一键上传到 YApi，用法与 IDEA 的 EasyApi / EasyYapi 插件对齐。
 
 工作流：**Java Controller + Javadoc/注解 → EasyYapi 解析生成 JSON Schema → YApi 分类/接口/字段注释**
+
+**GitHub**：https://github.com/huoris/easy-yapi-vscode
 
 ## 功能特性
 
